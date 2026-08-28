@@ -4,10 +4,10 @@ Amnesia takes an audio file from any GIIA meeting and generates a ready-to-share
 
 ## What it does
 
-- **Transcribe** — converts audio (mp3, wav, m4a, and more) into text automatically.
-- **Organize** — understands the conversation and structures it into topics, tasks, and agreements.
-- **Generate PDF** — creates a branded acta with the correct logos, layout, and page size for your cell.
-- **Keep history** — every run is saved so you can review, edit, and re-generate past actas.
+- **Transcribe** - converts audio (mp3, wav, m4a, and more) into text automatically.
+- **Organize** - understands the conversation and structures it into topics, tasks, and agreements.
+- **Generate PDF** - creates a branded acta with the correct logos, layout, and page size for your cell.
+- **Keep history** - every run is saved so you can review, edit, and re-generate past actas.
 
 ## Getting Started
 
