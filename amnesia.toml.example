@@ -1,0 +1,26 @@
+# Amnesia CLI config — copy to amnesia.toml at repo root
+# Loaded via pydantic-settings TOML (local project only, not ~/.config)
+
+# Required: OpenRouter credentials
+openrouter_api_key = "sk-or-v1-..."
+openrouter_model = "meta-llama/llama-3.1-8b-instruct:free"
+
+# Whisper (CLI defaults: base + es, overridable)
+whisper_model = "tiny"
+whisper_language = "es"
+whisper_device = "auto"
+whisper_compute_type = "int8"
+
+# Acta metadata
+organization = "Grupo de Interés en Inteligencia Artificial"
+department = "Célula de Capacitación"
+# Alternatives: "Célula de Infraestructura" | "Célula de Proyecto" | "Célula de Difusión"
+page_size = "letter"
+
+# Output & history (all non-per-acta config — editable via TUI Config button)
+default_output_dir = "./output"
+# history_dir = "~/.local/share/amnesia/runs"  # default, XDG_DATA_HOME respected
+
+# Optional tuning
+# whisper_cpu_threads = 2
+# transcription_workers = 2

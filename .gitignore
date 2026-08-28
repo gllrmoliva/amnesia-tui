@@ -1,0 +1,155 @@
+# ==============================================================================
+# Secrets & local config — NEVER commit (contains API keys)
+# ==============================================================================
+amnesia.toml
+.amnesia.toml
+.env
+.env.*
+!amnesia.toml.example
+!.env.example
+*.key
+*.pem
+*.secret
+
+# ==============================================================================
+# Python — bytecode, build, distribution
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+*.egg
+*.whl
+*.so
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ==============================================================================
+# Virtual environments & package managers (uv)
+# ==============================================================================
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.uv/
+.python-version
+
+# uv.lock is committed (reproducible installs per AGENTS.md)
+# pip
+pip-wheel-metadata/
+
+# ==============================================================================
+# Testing, coverage & linters
+# ==============================================================================
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.py,cover
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.pylint_cache/
+
+# ==============================================================================
+# Pipeline outputs & generated artifacts
+# Keep example tracked, ignore generated runs
+# ==============================================================================
+output/
+outputs/
+out/
+acta-*.pdf
+transcript.txt
+acta.json
+# Generated PDFs anywhere (acta PDFs). Keep if you store fixtures in assets/.
+*.pdf
+*.log
+*.tmp
+*.temp
+
+# Audio intermediates (cleaned/normalized temp files) — keep meeting-test.m4a fixture
+# Uncomment if you work with large local audio not in fixtures:
+# *.mp3
+# *.wav
+# *.m4a
+# *.flac
+# *.ogg
+_cleaned.wav
+_normalized.wav
+
+# HuggingFace / faster-whisper model cache (downloaded to HF_HOME ~/.cache/huggingface)
+# Do not commit ~500MB base model
+hf_cache/
+models/
+
+# ==============================================================================
+# Jupyter & notebooks
+# ==============================================================================
+.ipynb_checkpoints
+*.ipynb
+!docs/*.ipynb
+
+# ==============================================================================
+# IDE & editors
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+*.code-workspace
+
+# ==============================================================================
+# OS — macOS, Windows, Linux
+# ==============================================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*~
+
+# ==============================================================================
+# Temporary & misc
+# ==============================================================================
+*.bak
+*.backup
+*.old
+.cache/
+tmp/
+temp/

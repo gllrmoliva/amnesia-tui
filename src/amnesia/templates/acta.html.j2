@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>{{ titulo }}</title>
+<style>
+  {% set _page_sizes = {"a4": "A4", "letter": "letter", "oficio": "215.9mm 342.9mm"} %}
+  @page {
+    size: {{ _page_sizes[page_size | default("letter")] }};
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif;
+      font-size: 10pt;
+      color: #555;
+    }
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif;
+    color: #111;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .header-logos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12pt;
+    min-height: 60pt;
+  }
+  .header-logos img {
+    max-height: 70pt;
+    max-width: 80pt;
+    object-fit: contain;
+  }
+  .header-logos .placeholder {
+    width: 130pt;
+    height: 70pt;
+  }
+  h1 {
+    text-align: center;
+    font-size: 16pt;
+    margin: 6pt 0 4pt 0;
+  }
+  h2.subtitle {
+    text-align: center;
+    font-size: 12pt;
+    margin: 0 0 2pt 0;
+  }
+  h2.organization {
+    text-align: center;
+    font-size: 12pt;
+    font-weight: normal;
+    font-style: italic;
+    margin: 0 0 0 0;
+  }
+  .fecha {
+    text-align: center;
+    font-size: 12pt;
+    margin: 4pt 0 18pt 0;
+  }
+  .label {
+    font-weight: bold;
+  }
+  ul {
+    margin: 4pt 0 10pt 0;
+    padding-left: 24pt;
+  }
+  ul li {
+    margin: 2pt 0;
+  }
+  ol {
+    margin: 4pt 0 10pt 0;
+    padding-left: 28pt;
+  }
+  ol li {
+    margin: 4pt 0;
+  }
+  .section-title {
+    font-weight: bold;
+    margin-top: 16pt;
+    margin-bottom: 4pt;
+  }
+  .role-line {
+    margin: 2pt 0;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header-logos">
+    {% if mostrar_logo_izq %}
+      <img src="{{ logo_izquierdo_uri }}" alt="logo izquierdo">
+    {% else %}
+      <div class="placeholder"></div>
+    {% endif %}
+    {% if mostrar_logo_der %}
+      <img src="{{ logo_derecho_uri }}" alt="logo derecho">
+    {% else %}
+      <div class="placeholder"></div>
+    {% endif %}
+  </div>
+
+  <h1>{{ titulo }}</h1>
+  <h2 class="subtitle">{{ organizacion }}</h2>
+  <div class="fecha"><span class="label">Fecha:</span> {{ fecha.strftime('%d-%m-%Y') if fecha else '' }}</div>
+
+  <div class="section-title">Asistentes:</div>
+  <ul>
+    {% for a in asistentes %}<li>{{ a }}</li>{% endfor %}
+  </ul>
+
+  {% if secretario %}<div class="role-line"><span class="label">Secretario:</span> {{ secretario }}</div>{% endif %}
+  {% if moderador %}<div class="role-line"><span class="label">Moderador:</span> {{ moderador }}</div>{% endif %}
+
+  {% if temas_tratados %}
+    <div class="section-title">TEMAS TRATADOS</div>
+    <ol>
+      {% for t in temas_tratados %}
+        <li><span class="label">{{ t.titulo }}:</span> {{ t.descripcion }}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  {% if tareas %}
+    <div class="section-title">TAREAS:</div>
+    <ol>
+      {% for tarea in tareas %}
+        <li>{{ tarea.descripcion }}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  {% if acuerdos %}
+    <div class="section-title">ACUERDOS</div>
+    <ul>
+      {% for ac in acuerdos %}
+        <li><span class="label">Acuerdo {{ loop.index }} ({{ ac.titulo }}):</span> {{ ac.descripcion }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+</body>
+</html>
