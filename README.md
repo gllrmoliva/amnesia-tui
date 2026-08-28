@@ -1,72 +1,77 @@
-# Amnesia CLI — GIIA audio → acta PDF
+# Amnesia CLI
 
-Standalone pipeline (TUI + CLI, no backend).
+Amnesia takes an audio file from any GIIA meeting and generates a ready-to-share PDF - with attendees, discussed topics, tasks, and agreements - already formatted with your cell's branding.
 
-## Pipeline
+## What it does
 
-`ffmpeg -ar 16000 -ac 1 pcm_s16le` → `noisereduce prop_decrease=0.8` → `normalize_peak -3dB` → `faster-whisper beam_size=5 vad_filter=True` → `OpenRouter (openai.OpenAI base_url=https://openrouter.ai/api/v1)` → `Jinja2 acta.html.j2 + WeasyPrint`
+- **Transcribe** — converts audio (mp3, wav, m4a, and more) into text automatically.
+- **Organize** — understands the conversation and structures it into topics, tasks, and agreements.
+- **Generate PDF** — creates a branded acta with the correct logos, layout, and page size for your cell.
+- **Keep history** — every run is saved so you can review, edit, and re-generate past actas.
 
-## Install
+## Getting Started
+
+### 1. Requirements
+
+- [uv package manager](https://docs.astral.sh/uv/)
+- `ffmpeg` installed on your system.
+- On Linux for PDF generation: `libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libgdk-pixbuf2.0-0 shared-mime-info fonts-noto-core fonts-dejavu-core`
+
+### 2. Install
 
 ```bash
 uv sync
-uv run amnesia --help
 ```
 
-System deps: `ffmpeg` + `libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libgdk-pixbuf shared-mime-info fonts-noto-core fonts-dejavu-core`. First run downloads `base` model to `HF_HOME=~/.cache/huggingface` (~500MB).
+The first run downloads the transcription model (~500 MB) to `~/.cache/huggingface`.
 
-## Config
+### 3. Configure
 
-Local `amnesia.toml` at repo root (copy `amnesia.toml.example`):
+Copy the example config and add your OpenRouter API key:
+
+```bash
+cp amnesia.toml.example amnesia.toml
+```
+
+Edit `amnesia.toml`:
 
 ```toml
 openrouter_api_key = "sk-or-..."
-openrouter_model = "meta-llama/llama-3.1-8b-instruct:free"
-whisper_model = "base"
-whisper_language = "es"
-whisper_device = "auto"
-whisper_compute_type = "int8"
-organization = "GIIA"
+organization = "Grupo de Interés en Inteligencia Artificial"
 department = "Célula de Capacitación"
-# Alternatives: "Célula de Infraestructura" | "Célula de Proyecto" | "Célula de Difusión"
-page_size = "letter"
 ```
 
-TOML via `pydantic-settings`. `uv run amnesia run --help` for overrides.
+You can also edit all settings directly from the app via the **Config** button, no need to edit the file manually.
 
-## Usage (CLI)
+## How to Use
+
+### App (recommended)
+
+Interactive form with file picker, live progress, and history.
 
 ```bash
+uv run amnesia-tui
+```
+
+Fill in the department, audio file, date and attendees, then press **Run pipeline**. Use **History** to view and edit previous actas (including the full transcript, topics, tasks, and agreements) and **Config** to change defaults.
+
+### Command Line
+
+```bash
+# Generate an minute from audio
 uv run amnesia run audio.mp3 --dept "Célula de Capacitación" -o ./output/
-uv run amnesia run audio.mp3 --dept "Célula de Infraestructura" -o ./output/
-uv run amnesia run --edit-transcript -o ./output/   # re-extract from transcript.txt
-uv run amnesia run --review -o ./output/             # re-render from acta.json
+
+# Re-generate from an edited transcript
+uv run amnesia run --edit-transcript -o ./output/
+
+# Re-render the PDF from saved data
+uv run amnesia run --review -o ./output/
 ```
 
-Outputs to `--out`: `acta-<fecha>-<id>.pdf` + `transcript.txt` + `acta.json`. Flags `--titulo --fecha --asistentes`.
+Each run creates in your output folder: `acta-YYYY-MM-DD-<id>.pdf` + `transcript.txt` + `acta.json`.
 
-## TUI
+Run `uv run amnesia --help` or `uv run amnesia run --help` for all options.
 
-```bash
-uv sync
-uv run amnesia-tui            # interactive form
-uv run amnesia-tui --help
-```
+## Acknowledgements
 
-Form fields (all thin wrapper over `src/amnesia/core`):
-
-* **Template (department)** — `Select` of `assets/logos/<dept>/` (`Célula de Capacitación`, `Célula de Infraestructura`, `Célula de Proyecto`, `Célula de Difusión`, auto-discovered) → `department` → logo `data:image/png;base64` at render
-* **Audio** — `Input` + Browse (path to mp3/wav/m4a, validated `ffmpeg` exists)
-* **Asistentes** — `Input` comma-separated (`Alice, Bob`) → `ActaConfig.asistentes`
-* **AI model** — `Input` `openrouter_model` (default `meta-llama/llama-3.1-8b-instruct:free`, openrouter only `OPENROUTER_BASE_URL=https://openrouter.ai/api/v1`)
-* Advanced: `whisper_model/base+es`, `page_size`, `titulo/fecha/outdir`
-
-Pipeline runs in background worker with `RichLog`; supports `Save config` → local `amnesia.toml`, `Edit transcript`/`Review` (like CLI flags). No pipeline duplication — TUI delegates to `amnesia.core.pipeline:run_pipeline`.
-
-Logos: `assets/logos/<dept>/izquierdo.png + derecho.png` → `data:image/png;base64` at render; missing → hidden.
-
-## Verify
-
-```bash
-uv sync && uv run pytest -q && uv run ruff check . && uv run ruff format --check .
-```
+This project was made with the help of AI - code, design, and documentation were developed in collaboration with AI tools and curated by the project author.
