@@ -3,7 +3,7 @@
 
 # Required: OpenRouter credentials
 openrouter_api_key = "sk-or-v1-..."
-openrouter_model = "meta-llama/llama-3.1-8b-instruct:free"
+openrouter_model = "minimax/minimax-m3:free"
 
 # Whisper (CLI defaults: base + es, overridable)
 whisper_model = "tiny"

@@ -615,31 +615,73 @@ class EntryDetailScreen(ModalScreen[bool]):
             self.query_one("#detail_save", Button).disabled = True
         self.notify("Saving and re-rendering PDF...", timeout=3)
 
+        app = self.app
+        entry_screen = self
+
         def _worker() -> None:
             from amnesia_tui.services.runner import save_edited_history_entry
 
             try:
                 result = save_edited_history_entry(
-                    self.entry_id, transcript_text=transcript, config=config, acta_data=acta_data
+                    entry_screen.entry_id,
+                    transcript_text=transcript,
+                    config=config,
+                    acta_data=acta_data,
                 )
-                self.app.call_from_thread(self._on_save_success, result)
+                try:
+                    app.call_from_thread(entry_screen._on_save_success, result)
+                except Exception:
+                    with contextlib.suppress(Exception):
+                        app.call_from_thread(
+                            app.notify, f"Saved — PDF: {result.get('pdf')}", timeout=4
+                        )
             except Exception as e:
-                self.app.call_from_thread(self._on_save_error, e)
+                try:
+                    app.call_from_thread(entry_screen._on_save_error, e)
+                except Exception:
+                    with contextlib.suppress(Exception):
+                        app.call_from_thread(
+                            app.notify, f"Save failed: {e}", severity="error", timeout=8
+                        )
 
-        self.app.run_worker(_worker, exclusive=False, thread=True)
+        app.run_worker(_worker, exclusive=False, thread=True)
 
     def _on_save_success(self, result: dict) -> None:
         self._saving = False
         with contextlib.suppress(Exception):
             self.query_one("#detail_save", Button).disabled = False
-        self.notify(f"Saved — PDF: {result.get('pdf')}", timeout=4)
-        self.dismiss(True)
+        # If detached, fallback to app notify (worker already handles via captured app)
+        try:
+            if not self.is_attached:
+                with contextlib.suppress(Exception):
+                    self.app.notify(f"Saved — PDF: {result.get('pdf')}", timeout=4)
+                return
+        except Exception:
+            return
+        try:
+            self.notify(f"Saved — PDF: {result.get('pdf')}", timeout=4)
+        except Exception:
+            with contextlib.suppress(Exception):
+                self.app.notify(f"Saved — PDF: {result.get('pdf')}", timeout=4)
+        with contextlib.suppress(Exception):
+            self.dismiss(True)
 
     def _on_save_error(self, e: Exception) -> None:
         self._saving = False
         with contextlib.suppress(Exception):
             self.query_one("#detail_save", Button).disabled = False
-        self.notify(f"Save failed: {e}", severity="error", timeout=8)
+        try:
+            if not self.is_attached:
+                with contextlib.suppress(Exception):
+                    self.app.notify(f"Save failed: {e}", severity="error", timeout=8)
+                return
+        except Exception:
+            return
+        try:
+            self.notify(f"Save failed: {e}", severity="error", timeout=8)
+        except Exception:
+            with contextlib.suppress(Exception):
+                self.app.notify(f"Save failed: {e}", severity="error", timeout=8)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         bid = event.button.id
@@ -1033,7 +1075,8 @@ class HistoryScreen(ModalScreen[None]):
             if model is None:
                 return
             self.notify(f"Regenerating {sel} with {model}...", timeout=4)
-            # Run in worker via app's run_worker? Use HistoryScreen's app
+            # Capture app while screen is still attached — worker outlives screen.
+            app = self.app
             history_screen = self
 
             def _worker() -> None:
@@ -1045,13 +1088,26 @@ class HistoryScreen(ModalScreen[None]):
 
                 try:
                     result = regenerate_history_entry(sel, llm_model=model, progress=_prog)
-                    history_screen.app.call_from_thread(
-                        history_screen._on_regen_success, result, sel
-                    )
+                    try:
+                        app.call_from_thread(
+                            history_screen._on_regen_success, result, sel
+                        )
+                    except Exception:
+                        # Screen may have been dismissed; fallback to app-level notify
+                        with contextlib.suppress(Exception):
+                            app.call_from_thread(
+                                app.notify, f"Done {sel}: {result.get('pdf')}", timeout=5
+                            )
                 except Exception as e:
-                    history_screen.app.call_from_thread(history_screen._on_regen_error, e)
+                    try:
+                        app.call_from_thread(history_screen._on_regen_error, e)
+                    except Exception:
+                        with contextlib.suppress(Exception):
+                            app.call_from_thread(
+                                app.notify, f"Error: {e}", severity="error", timeout=8
+                            )
 
-            self.app.run_worker(_worker, exclusive=False, thread=True)
+            app.run_worker(_worker, exclusive=False, thread=True)
 
         self.app.push_screen(
             ModelPromptScreen(
@@ -1084,6 +1140,8 @@ class HistoryScreen(ModalScreen[None]):
             if model is None:
                 return
             self.notify(f"Retranscribing {sel} with model {model}...", timeout=4)
+            app = self.app
+            history_screen = self
 
             def _worker() -> None:
                 from amnesia_tui.services.runner import retranscribe_history_entry
@@ -1092,11 +1150,23 @@ class HistoryScreen(ModalScreen[None]):
                     result = retranscribe_history_entry(
                         sel, llm_model=model, progress=lambda c, t, m: None
                     )
-                    self.app.call_from_thread(self._on_regen_success, result, sel)
+                    try:
+                        app.call_from_thread(history_screen._on_regen_success, result, sel)
+                    except Exception:
+                        with contextlib.suppress(Exception):
+                            app.call_from_thread(
+                                app.notify, f"Done {sel}: {result.get('pdf')}", timeout=5
+                            )
                 except Exception as e:
-                    self.app.call_from_thread(self._on_regen_error, e)
+                    try:
+                        app.call_from_thread(history_screen._on_regen_error, e)
+                    except Exception:
+                        with contextlib.suppress(Exception):
+                            app.call_from_thread(
+                                app.notify, f"Error: {e}", severity="error", timeout=8
+                            )
 
-            self.app.run_worker(_worker, exclusive=False, thread=True)
+            app.run_worker(_worker, exclusive=False, thread=True)
 
         self.app.push_screen(
             ModelPromptScreen(
@@ -1108,8 +1178,32 @@ class HistoryScreen(ModalScreen[None]):
         )
 
     def _on_regen_success(self, result: dict, sel: str) -> None:
-        self.notify(f"Done {sel}: {result.get('pdf')}", timeout=5)
-        self._load()
+        # If screen was dismissed while worker ran, fallback to app-level notify
+        try:
+            if not self.is_attached:
+                with contextlib.suppress(Exception):
+                    self.app.notify(f"Done {sel}: {result.get('pdf')}", timeout=5)
+                return
+        except Exception:
+            return
+        try:
+            self.notify(f"Done {sel}: {result.get('pdf')}", timeout=5)
+        except Exception:
+            with contextlib.suppress(Exception):
+                self.app.notify(f"Done {sel}: {result.get('pdf')}", timeout=5)
+        with contextlib.suppress(Exception):
+            self._load()
 
     def _on_regen_error(self, e: Exception) -> None:
-        self.notify(f"Error: {e}", severity="error", timeout=8)
+        try:
+            if not self.is_attached:
+                with contextlib.suppress(Exception):
+                    self.app.notify(f"Error: {e}", severity="error", timeout=8)
+                return
+        except Exception:
+            return
+        try:
+            self.notify(f"Error: {e}", severity="error", timeout=8)
+        except Exception:
+            with contextlib.suppress(Exception):
+                self.app.notify(f"Error: {e}", severity="error", timeout=8)
